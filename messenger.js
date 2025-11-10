@@ -47,8 +47,15 @@ class MessengerClient {
    * Return Type: certificate object/dictionary
    */
   async generateCertificate (username) {
-    throw ('not implemented!')
-    const certificate = {}
+    this.EGKeyPair = await generateEG()
+    const exportedPubKey = await cryptoKeyToJSON(this.EGKeyPair.pub)
+    const certificate = {
+      username: username,
+      //store the EGKeyPair in the certificate
+      EGPublicKey: exportedPubKey
+
+      
+    }
     return certificate
   }
 
@@ -65,7 +72,18 @@ class MessengerClient {
   // The signature will be on the output of stringifying the certificate
   // rather than on the certificate directly.
     const certString = JSON.stringify(certificate)
-    throw ('not implemented!')
+    const verified = await verifyWithECDSA(
+      this.caPublicKey,
+      Buffer.from(certString, 'utf-8'),
+      signature
+    )
+    if (!verified) {
+      throw ('Certificate signature could not be verified')
+    }
+    // store the certificate if verified
+    const username = certificate.username
+    this.certs[username] = certificate
+
   }
 
   /**
@@ -78,9 +96,22 @@ class MessengerClient {
  * Return Type: Tuple of [dictionary, ArrayBuffer]
  */
   async sendMessage (name, plaintext) {
-    throw ('not implemented!')
-    const header = {}
-    const ciphertext = ''
+    const recipientCert = this.certs[name]
+    if (!recipientCert) {
+      throw (`No certificate for user ${name}`)
+    }
+          // proceed to encrypt the message
+      const sharedSecret = await computeDH(recipientCert.EGPublicKey, this.EGKeyPair.priv)
+      const key = await HMACtoAESKey(sharedSecret)
+    
+    const header = {
+      govEncryptionData: govEncryptionDataStr(this.govPublicKey),
+      EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub)
+
+    }
+    const ciphertext = await encryptWithGCM(key, plaintext)
+
+
     return [header, ciphertext]
   }
 
@@ -94,7 +125,19 @@ class MessengerClient {
  * Return Type: string
  */
   async receiveMessage (name, [header, ciphertext]) {
-    throw ('not implemented!')
+    const recipientCert = this.certs[name]
+    if (!recipientCert) {
+      throw (`No certificate for user ${name}`)
+    }
+
+    const sharedSecret = await computeDH(recipientCert.EGPublicKey, this.EGKeyPair.priv)
+    const key = await HMACtoAESKey(sharedSecret)
+
+    await decryptWithGCM(key, ciphertext)
+    
+    const plaintext = await decryptWithGCM(key, ciphertext)
+
+
     return plaintext
   }
 };
