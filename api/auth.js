@@ -5,9 +5,13 @@ const bcrypt = require('bcrypt');
 const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret';
 const SALT_ROUNDS = 10;
 
+
 module.exports = async (req, res) => {
-  if (req.method === 'POST' && req.url.endsWith('/signup')) {
-    const { email, password } = req.body;
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+  const { action, email, password } = req.body;
+  if (action === 'signup') {
     const { data: existing, error: findError } = await supabase
       .from('users')
       .select('id')
@@ -26,8 +30,7 @@ module.exports = async (req, res) => {
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '1h' });
     return res.status(200).json({ user, token });
   }
-  if (req.method === 'POST' && req.url.endsWith('/signin')) {
-    const { email, password } = req.body;
+  if (action === 'signin') {
     const { data, error } = await supabase
       .from('users')
       .select('id, email, password')
@@ -40,5 +43,5 @@ module.exports = async (req, res) => {
     const { password: _, ...userWithoutPassword } = data;
     return res.status(200).json({ user: userWithoutPassword, token });
   }
-  res.status(404).json({ error: 'Not found' });
+  res.status(400).json({ error: 'Invalid action' });
 };
