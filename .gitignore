@@ -1,1 +1,8 @@
 .env
+node_modules/
+dist/
+coverage/
+.env.test
+.vscode/
+.DS_Store
+npm-debug.log*
