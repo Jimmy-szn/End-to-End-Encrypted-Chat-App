@@ -13,18 +13,20 @@ module.exports = async (req, res) => {
     try {
       const decoded = jwt.verify(token, JWT_SECRET);
       const from_id = decoded.id;
+      const from_username = decoded.username;
       if (action === 'send') {
         if (!to_email || !content) return res.status(400).json({ error: 'Missing to_email or content' });
         const { data: toUser, error: toUserError } = await supabase
           .from('users')
-          .select('id')
+          .select('id, username')
           .eq('email', to_email)
           .single();
         if (toUserError || !toUser) return res.status(400).json({ error: 'Recipient not found' });
         const to_id = toUser.id;
+        const to_username = toUser.username;
         const { data, error } = await supabase
           .from('messages')
-          .insert([{ from_id, to_id, content }])
+          .insert([{ from_id, to_id, content, from_username, to_username }])
           .select();
         if (error) return res.status(400).json({ error });
         return res.status(200).json(data);
@@ -36,7 +38,7 @@ module.exports = async (req, res) => {
   }
   if (req.method === 'GET') {
     const { from_id, to_id } = req.query;
-    let query = supabase.from('messages').select('*').order('created_at', { ascending: false });
+  let query = supabase.from('messages').select('id, from_id, to_id, content, created_at, from_username, to_username').order('created_at', { ascending: false });
     if (from_id) query = query.eq('from_id', from_id);
     if (to_id) query = query.eq('to_id', to_id);
     const { data, error } = await query;
