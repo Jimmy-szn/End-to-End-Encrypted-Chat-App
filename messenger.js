@@ -35,6 +35,9 @@ class MessengerClient {
     this.conns = {} // data for each active connection
     this.certs = {} // certificates of other users
     this.EGKeyPair = {} // keypair from generateCertificate
+    this.govECDHKey = this.EGKeyPair.privateKey || this.EGKeyPair.sec;
+    // Track received ciphertexts per sender for replay attack protection
+    this.receivedMessages = {};
   }
 
   /**
@@ -48,6 +51,7 @@ class MessengerClient {
    */
   async generateCertificate (username) {
     this.EGKeyPair = await generateEG()
+    this.govECDHKey = this.EGKeyPair.privateKey || this.EGKeyPair.sec;
     const exportedPubKey = await cryptoKeyToJSON(this.EGKeyPair.pub)
     const certificate = {
       username: username,
@@ -100,18 +104,85 @@ class MessengerClient {
     if (!recipientCert) {
       throw (`No certificate for user ${name}`)
     }
-          // proceed to encrypt the message
-      const sharedSecret = await computeDH(recipientCert.EGPublicKey, this.EGKeyPair.priv)
-      const key = await HMACtoAESKey(sharedSecret)
-    
-    const header = {
-      govEncryptionData: govEncryptionDataStr(this.govPublicKey),
-      EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub)
-
+    // Import recipient's public key from JWK
+    const importedPubKey = await require('node:crypto').webcrypto.subtle.importKey(
+      'jwk',
+      recipientCert.EGPublicKey,
+      { name: 'ECDH', namedCurve: 'P-384' },
+      true,
+      []
+    );
+    // Use correct private key property
+    const sharedSecret = await computeDH(this.EGKeyPair.sec, importedPubKey)
+    const key = await HMACtoAESKey(sharedSecret, "encryption")
+    const iv = genRandomSalt();
+    const ciphertext = await encryptWithGCM(key, plaintext, iv);
+      // Encrypt message for government (for lawful access)
+      let cGov = null, ivGov = null;
+      if (this.govPublicKey && this.govECDHKey) {
+        // Derive shared secret with government
+        const govSharedSecret = await computeDH(this.govECDHKey, this.govPublicKey);
+        const aesGov = await HMACtoAESKey(govSharedSecret, "encryption");
+        const ivGovLocal = genRandomSalt();
+        // Prepare header for authenticatedData
+        const tempHeader = {
+          govEncryptionData: govEncryptionDataStr,
+          EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub),
+          iv: Array.from(iv),
+          receiverIV: Array.from(iv),
+          vGov: await cryptoKeyToJSON(this.govPublicKey)
+        };
+        const authenticatedData = JSON.stringify(tempHeader);
+        const ciphertextGov = await encryptWithGCM(aesGov, plaintext, ivGovLocal, authenticatedData);
+        cGov = ciphertextGov;
+        ivGov = ivGovLocal;
+      }
+    // For government decryption, use the same IV for ivGov and receiverIV unless protocol specifies otherwise
+    let header = {
+      govEncryptionData: govEncryptionDataStr,
+      EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub),
+      iv: Array.from(iv),
+      receiverIV: Array.from(iv),
+      vGov: await cryptoKeyToJSON(this.govPublicKey),
+      ivGov: null,
+      cGov: null
+    };
+    if (this.govPublicKey && this.govECDHKey) {
+      const govSharedSecret = await computeDH(this.govECDHKey, this.govPublicKey);
+      const aesGov = await HMACtoAESKey(govSharedSecret, "encryption");
+      const ivGovLocal = genRandomSalt();
+      header.ivGov = Array.from(ivGovLocal);
+      header.cGov = null;
+      // Ensure deterministic serialization (field order)
+      const tempAuthenticatedData = JSON.stringify({
+        govEncryptionData: header.govEncryptionData,
+        EGPublicKey: header.EGPublicKey,
+        iv: header.iv,
+        receiverIV: header.receiverIV,
+        vGov: header.vGov,
+        ivGov: header.ivGov,
+        cGov: header.cGov
+      });
+      console.log('GOV ENCRYPT: tempAuthenticatedData:', tempAuthenticatedData);
+      console.log('GOV ENCRYPT: ivGovLocal:', ivGovLocal);
+      console.log('GOV ENCRYPT: plaintext:', plaintext);
+      const ciphertextGov = await encryptWithGCM(aesGov, plaintext, ivGovLocal, tempAuthenticatedData);
+      header.cGov = Array.from(new Uint8Array(ciphertextGov));
+      // Ensure deterministic serialization for debug
+      console.log('GOV ENCRYPT: authenticatedData:', JSON.stringify({
+        govEncryptionData: header.govEncryptionData,
+        EGPublicKey: header.EGPublicKey,
+        iv: header.iv,
+        receiverIV: header.receiverIV,
+        vGov: header.vGov,
+        ivGov: header.ivGov,
+        cGov: header.cGov
+      }));
+    } else {
+      header.cGov = null;
+      header.ivGov = null;
     }
-    const ciphertext = await encryptWithGCM(key, plaintext)
-
-
+    // Transmit header as-is (all arrays)
     return [header, ciphertext]
   }
 
@@ -129,16 +200,30 @@ class MessengerClient {
     if (!recipientCert) {
       throw (`No certificate for user ${name}`)
     }
+    // Replay attack protection: track received ciphertexts per sender
+    if (!this.receivedMessages[name]) {
+      this.receivedMessages[name] = new Set();
+    }
+    // Use ciphertext as identifier (convert to base64 string for Set)
+    const ctString = Buffer.from(ciphertext).toString('base64');
+    if (this.receivedMessages[name].has(ctString)) {
+      throw new Error('Replay attack detected: message already received');
+    }
+    this.receivedMessages[name].add(ctString);
 
-    const sharedSecret = await computeDH(recipientCert.EGPublicKey, this.EGKeyPair.priv)
-    const key = await HMACtoAESKey(sharedSecret)
-
-    await decryptWithGCM(key, ciphertext)
-    
-    const plaintext = await decryptWithGCM(key, ciphertext)
-
-
-    return plaintext
+    // Import sender's public key from JWK
+    const importedPubKey = await require('node:crypto').webcrypto.subtle.importKey(
+      'jwk',
+      recipientCert.EGPublicKey,
+      { name: 'ECDH', namedCurve: 'P-384' },
+      true,
+      []
+    );
+    const sharedSecret = await computeDH(this.EGKeyPair.sec, importedPubKey)
+    const key = await HMACtoAESKey(sharedSecret, "encryption")
+    const iv = new Uint8Array(header.iv);
+    const plaintextBuf = await decryptWithGCM(key, ciphertext, iv);
+    return bufferToString(plaintextBuf)
   }
 };
 

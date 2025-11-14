@@ -36,15 +36,27 @@ const stringifyCert = function (cert) {
 // Decrypt a message using the government secret key
 const govDecrypt = async function (secret, [header, ct]) {
   // headers MUST have the field "vGov"!!!
-  let govKey = await computeDH(secret, header.vGov)
+  const importedPubKey = await subtle.importKey(
+    'jwk',
+    header.vGov,
+    { name: 'ECDH', namedCurve: 'P-384' },
+    true,
+    []
+  );
+  let govKey = await computeDH(secret, importedPubKey)
   govKey = await HMACtoAESKey(govKey, govEncryptionDataStr)
 
   // headers MUST have the field "cGov" and "ivGov"!!!
   // note that the next line does not have a custom authenticatedData field set
-  const mk = await decryptWithGCM(govKey, header.cGov, header.ivGov)
+  console.log('HEADER FOR DECRYPT:', JSON.stringify(header));
+  console.log('GOV DECRYPT: authenticatedData:', JSON.stringify(header));
+  console.log('GOV DECRYPT: ivGov:', header.ivGov);
+  console.log('GOV DECRYPT: cGov:', header.cGov);
+  console.log('GOV DECRYPT: ct:', ct);
+  const mk = await decryptWithGCM(govKey, Uint8Array.from(header.cGov), Uint8Array.from(header.ivGov), JSON.stringify(header))
   const subtleMK = await subtle.importKey('raw', mk, 'AES-GCM', true, ['encrypt', 'decrypt'])
 
-  const plaintext = await decryptWithGCM(subtleMK, ct, header.receiverIV, JSON.stringify(header))
+  const plaintext = await decryptWithGCM(subtleMK, ct, new Uint8Array(header.receiverIV), JSON.stringify(header))
   return bufferToString(plaintext)
 }
 

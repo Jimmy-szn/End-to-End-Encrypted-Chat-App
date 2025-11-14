@@ -16,17 +16,38 @@ module.exports = async (req, res) => {
       const from_username = decoded.username;
       if (action === 'send') {
         if (!to_email || !content) return res.status(400).json({ error: 'Missing to_email or content' });
+        // Get recipient's certificate and public key
         const { data: toUser, error: toUserError } = await supabase
           .from('users')
-          .select('id, username')
+          .select('id, username, certificate, publicKey')
           .eq('email', to_email)
           .single();
         if (toUserError || !toUser) return res.status(400).json({ error: 'Recipient not found' });
         const to_id = toUser.id;
         const to_username = toUser.username;
+        const recipientCert = toUser.certificate;
+        // Get sender's private key and certificate
+        const { data: fromUser, error: fromUserError } = await supabase
+          .from('users')
+          .select('privateKey, certificate')
+          .eq('id', from_id)
+          .single();
+        if (fromUserError || !fromUser) return res.status(400).json({ error: 'Sender not found' });
+        const myPrivateKey = fromUser.privateKey;
+        const myCertificate = fromUser.certificate;
+        // Encrypt message using MessengerClient
+        const { MessengerClient } = require('../messenger.js');
+        const messenger = new MessengerClient({ privateKey: myPrivateKey, certificate: myCertificate });
+        let encryptedMsg;
+        try {
+          encryptedMsg = await messenger.sendMessage(recipientCert, content);
+        } catch (err) {
+          return res.status(500).json({ error: 'Encryption failed: ' + err.message });
+        }
+        // Store encrypted message
         const { data, error } = await supabase
           .from('messages')
-          .insert([{ from_id, to_id, content, from_username, to_username }])
+          .insert([{ from_id, to_id, content: JSON.stringify(encryptedMsg), from_username, to_username }])
           .select();
         if (error) return res.status(400).json({ error });
         return res.status(200).json(data);
