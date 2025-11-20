@@ -1,3 +1,15 @@
+// Helper to canonicalize object keys (recursively, for nested objects)
+function canonicalizeKeys(obj) {
+  if (Array.isArray(obj)) return obj.map(canonicalizeKeys);
+  if (obj && typeof obj === 'object') {
+    const sorted = {};
+    Object.keys(obj).sort().forEach(k => {
+      sorted[k] = canonicalizeKeys(obj[k]);
+    });
+    return sorted;
+  }
+  return obj;
+}
 const supabase = require('../supabase');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
@@ -28,23 +40,64 @@ module.exports = async (req, res) => {
     const crypto = require('crypto').webcrypto;
     const jwkToPem = require('jwk-to-pem');
     const { createSign } = require('crypto');
-    // Generate EC key pair (P-384)
-    const keyPair = await crypto.subtle.generateKey(
-      { name: 'ECDH', namedCurve: 'P-384' },
-      true,
-      ['deriveKey', 'deriveBits']
-    );
-    const publicKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
-    const privateKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
-    // Create certificate data
-    const certData = { username, email, publicKey: publicKeyJwk, issuedAt: Date.now() };
-    const certString = JSON.stringify(certData);
-    // Convert JWK to PEM for signing
-    const pemKey = jwkToPem(privateKeyJwk, { private: true });
-    const sign = createSign('SHA384');
-    sign.update(certString);
-    sign.end();
-    const signature = sign.sign(pemKey, 'base64');
+    // Generate EC key pair (P-384) for ECDSA signing
+    // Generate ECDH key pair (P-384) for secure messaging
+const keyPair = await crypto.subtle.generateKey(
+  { name: 'ECDH', namedCurve: 'P-384' },
+  true,
+  ['deriveKey', 'deriveBits']
+);
+const publicKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+const privateKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+    // Always load CA private key from ca-private.json
+    const fs = require('fs');
+    let caPrivateKeyJwk = null;
+    try {
+      const caPrivatePath = require('path').join(__dirname, '../ca-private.json');
+      const caPrivateJson = fs.readFileSync(caPrivatePath, 'utf8');
+      caPrivateKeyJwk = JSON.parse(caPrivateJson);
+      if (!caPrivateKeyJwk) throw new Error('CA private key not found in ca-private.json');
+    } catch (err) {
+      console.error('Failed to load CA private key from ca-private.json:', err);
+      return res.status(500).json({ error: 'CA private key file load failed', details: err.message });
+    }
+    // fs already required above
+    // Create certificate data with EGPublicKey for consistency
+    const canonicalEG = canonicalizeKeys(publicKeyJwk);
+    const certData = { username, email, issuedAt: Date.now(), EGPublicKey: canonicalEG };
+    const canonicalCertData = canonicalizeKeys(certData);
+    const certString = JSON.stringify(canonicalCertData);
+    // Debug output for signing
+    console.log('--- Certificate Signing Debug ---');
+    console.log('Certificate data for signing:', certData);
+    console.log('Stringified certificate data:', certString);
+   // Convert CA private JWK to CryptoKey for WebCrypto signing
+const caPrivateKey = await crypto.subtle.importKey(
+  'jwk',
+  caPrivateKeyJwk,
+  { name: 'ECDSA', namedCurve: 'P-384' },
+  true,
+  ['sign']
+);
+
+// Sign using WebCrypto (produces raw signature compatible with verifyWithECDSA)
+const signatureBuffer = await crypto.subtle.sign(
+  { name: 'ECDSA', hash: 'SHA-384' },
+  caPrivateKey,
+  Buffer.from(certString)
+);
+const signature = Buffer.from(signatureBuffer).toString('base64');
+    console.log('CA private key JWK:', caPrivateKeyJwk);
+    console.log('----------------------------------');
+    // Save certString and signature to file for testing
+    try {
+      fs.writeFileSync(
+        require('path').join(__dirname, '../test/last-cert-sign-debug.json'),
+        JSON.stringify({ certString, signature }, null, 2)
+      );
+    } catch (e) {
+      console.error('Failed to write cert debug file:', e);
+    }
     const certificate = { ...certData, signature };
     // --- End: Generate EC key pair and certificate ---
 

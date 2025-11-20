@@ -1,0 +1,17 @@
+{
+  "username": "ca",
+  "email": "ca@example.com",
+  "issuedAt": 1763571116804,
+  "EGPublicKey": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "c3eZby23MEfbyPF1-mp7GmbhvTmo0DKvy30UyNWUDO703vRIGnsMemMVl4C2b08G",
+    "y": "isV32vV120uscgO92pDrOCdtGgdqQlWKNDrB-vNJu09TosqQyDwO2nb8YJdya3yV",
+    "crv": "P-384"
+  },
+  "password": "$2b$10$sl3yFThPNY5IZekiITcI6eaKsNNYmzdTUBBWi1KJG/FLdmm.DqfLC",
+  "signature": "LVanmSVs5vpX8MTYNcwoIFKWSqObkw3T6kuRWXNDFkjqnbkO3SZ+gtIHOJCZN2c7R/83wlAIem3w1j+n7svA+oguGOZ5BdC7PdK03AyVXG9Fn4LtUhMvv/VJpUWks6SH"
+}

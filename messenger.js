@@ -1,3 +1,15 @@
+// Helper to canonicalize object keys (recursively, for nested objects)
+function canonicalizeKeys(obj) {
+  if (Array.isArray(obj)) return obj.map(canonicalizeKeys);
+  if (obj && typeof obj === 'object') {
+    const sorted = {};
+    Object.keys(obj).sort().forEach(k => {
+      sorted[k] = canonicalizeKeys(obj[k]);
+    });
+    return sorted;
+  }
+  return obj;
+}
 'use strict'
 
 /** ******* Imports ********/
@@ -73,20 +85,48 @@ class MessengerClient {
  * Return Type: void
  */
   async receiveCertificate (certificate, signature) {
-  // The signature will be on the output of stringifying the certificate
-  // rather than on the certificate directly.
-    const certString = JSON.stringify(certificate)
+    // The signature is on the certificate data excluding the signature field.
+    // Reconstruct the data for verification.
+    const { username, email, EGPublicKey, issuedAt } = certificate;
+    const canonicalEG = canonicalizeKeys(EGPublicKey);
+    const certData = { username, email, issuedAt, EGPublicKey: canonicalEG };
+const canonicalCertData = canonicalizeKeys(certData);
+const certString = JSON.stringify(canonicalCertData);
+
+    // Import CA public key from JWK (if not already a CryptoKey)
+    let caCryptoKey = this.caPublicKey;
+    if (caCryptoKey && caCryptoKey.kty === 'EC') {
+      // If it's a JWK, import as CryptoKey
+      caCryptoKey = await require('node:crypto').webcrypto.subtle.importKey(
+        'jwk',
+        this.caPublicKey,
+        { name: 'ECDSA', namedCurve: 'P-384' },
+        true,
+        ['verify']
+      );
+    }
+
+    // Detailed logging for debugging
+    console.log('--- Certificate Verification Debug ---');
+    console.log('Certificate data for verification:', certData);
+    console.log('Stringified certificate data:', certString);
+    console.log('Signature (base64):', typeof signature === 'string' ? signature : Buffer.from(signature).toString('base64'));
+    console.log('Signature (Buffer):', Buffer.from(signature));
+    console.log('CA public key JWK used for import:', this.caPublicKey);
+    console.log('Imported CA public CryptoKey:', caCryptoKey);
+    console.log('--------------------------------------');
+
     const verified = await verifyWithECDSA(
-      this.caPublicKey,
-      Buffer.from(certString, 'utf-8'),
+      caCryptoKey,
+      certString, // pass as string, not Buffer
       signature
-    )
+    );
     if (!verified) {
-      throw ('Certificate signature could not be verified')
+      console.error('Certificate verification failed. Data used:', certData);
+      throw ('Certificate signature could not be verified');
     }
     // store the certificate if verified
-    const username = certificate.username
-    this.certs[username] = certificate
+    this.certs[username] = certificate;
 
   }
 
@@ -118,71 +158,33 @@ class MessengerClient {
     const iv = genRandomSalt();
     const ciphertext = await encryptWithGCM(key, plaintext, iv);
       // Encrypt message for government (for lawful access)
-      let cGov = null, ivGov = null;
-      if (this.govPublicKey && this.govECDHKey) {
-        // Derive shared secret with government
-        const govSharedSecret = await computeDH(this.govECDHKey, this.govPublicKey);
-        const aesGov = await HMACtoAESKey(govSharedSecret, "encryption");
-        const ivGovLocal = genRandomSalt();
-        // Prepare header for authenticatedData
-        const tempHeader = {
-          govEncryptionData: govEncryptionDataStr,
-          EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub),
-          iv: Array.from(iv),
-          receiverIV: Array.from(iv),
-          vGov: await cryptoKeyToJSON(this.govPublicKey)
-        };
-        const authenticatedData = JSON.stringify(tempHeader);
-        const ciphertextGov = await encryptWithGCM(aesGov, plaintext, ivGovLocal, authenticatedData);
-        cGov = ciphertextGov;
-        ivGov = ivGovLocal;
-      }
-    // For government decryption, use the same IV for ivGov and receiverIV unless protocol specifies otherwise
+      // let cGov = null, ivGov = null;
+      // if (this.govPublicKey && this.govECDHKey) {
+      //   // Derive shared secret with government
+      //   const govSharedSecret = await computeDH(this.govECDHKey, this.govPublicKey);
+      //   const aesGov = await HMACtoAESKey(govSharedSecret, "encryption");
+      //   const ivGovLocal = genRandomSalt();
+      //   // Prepare header for authenticatedData
+      //   const tempHeader = {
+      //     govEncryptionData: govEncryptionDataStr,
+      //     EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub),
+      //     iv: Array.from(iv),
+      //     receiverIV: Array.from(iv),
+      //     vGov: await cryptoKeyToJSON(this.govPublicKey)
+      //   };
+      //   const authenticatedData = JSON.stringify(tempHeader);
+      //   const ciphertextGov = await encryptWithGCM(aesGov, plaintext, ivGovLocal, authenticatedData);
+      //   cGov = ciphertextGov;
+      //   ivGov = ivGovLocal;
+      // }
+    // Only sender's key is used for encryption; no government key logic
     let header = {
       govEncryptionData: govEncryptionDataStr,
       EGPublicKey: await cryptoKeyToJSON(this.EGKeyPair.pub),
       iv: Array.from(iv),
       receiverIV: Array.from(iv),
-      vGov: await cryptoKeyToJSON(this.govPublicKey),
-      ivGov: null,
-      cGov: null
+      // No government key fields
     };
-    if (this.govPublicKey && this.govECDHKey) {
-      const govSharedSecret = await computeDH(this.govECDHKey, this.govPublicKey);
-      const aesGov = await HMACtoAESKey(govSharedSecret, "encryption");
-      const ivGovLocal = genRandomSalt();
-      header.ivGov = Array.from(ivGovLocal);
-      header.cGov = null;
-      // Ensure deterministic serialization (field order)
-      const tempAuthenticatedData = JSON.stringify({
-        govEncryptionData: header.govEncryptionData,
-        EGPublicKey: header.EGPublicKey,
-        iv: header.iv,
-        receiverIV: header.receiverIV,
-        vGov: header.vGov,
-        ivGov: header.ivGov,
-        cGov: header.cGov
-      });
-      console.log('GOV ENCRYPT: tempAuthenticatedData:', tempAuthenticatedData);
-      console.log('GOV ENCRYPT: ivGovLocal:', ivGovLocal);
-      console.log('GOV ENCRYPT: plaintext:', plaintext);
-      const ciphertextGov = await encryptWithGCM(aesGov, plaintext, ivGovLocal, tempAuthenticatedData);
-      header.cGov = Array.from(new Uint8Array(ciphertextGov));
-      // Ensure deterministic serialization for debug
-      console.log('GOV ENCRYPT: authenticatedData:', JSON.stringify({
-        govEncryptionData: header.govEncryptionData,
-        EGPublicKey: header.EGPublicKey,
-        iv: header.iv,
-        receiverIV: header.receiverIV,
-        vGov: header.vGov,
-        ivGov: header.ivGov,
-        cGov: header.cGov
-      }));
-    } else {
-      header.cGov = null;
-      header.ivGov = null;
-    }
-    // Transmit header as-is (all arrays)
     return [header, ciphertext]
   }
 
