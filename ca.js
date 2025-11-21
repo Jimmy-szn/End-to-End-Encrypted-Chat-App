@@ -1,8 +1,7 @@
 
-const { generateECDSA, cryptoKeyToJSON, signWithECDSA } = require('./lib.js');
-const fs = require('fs');
-const bcrypt = require('bcrypt');
-
+import { generateECDSA, cryptoKeyToJSON, signWithECDSA } from './lib.js';
+import fs from 'fs';
+import bcrypt from 'bcrypt';
 
 (async () => {
   const caKeyPair = await generateECDSA(); // Generate CA key pair

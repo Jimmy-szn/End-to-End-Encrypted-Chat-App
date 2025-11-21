@@ -1,0 +1,389 @@
+here
+test
+test
+test
+test
+test
+test
+test
+test
+test
+test
+here
+test
+test
+{
+  "stats": {
+    "suites": 2,
+    "tests": 19,
+    "passes": 16,
+    "pending": 0,
+    "failures": 3,
+    "start": "2025-11-21T07:24:20.373Z",
+    "end": "2025-11-21T07:24:22.264Z",
+    "duration": 1891
+  },
+  "tests": [
+    {
+      "title": "EXPORT: log keys and certificates for Alice, Bob, CA, Eve",
+      "fullTitle": "Messenger functionality EXPORT: log keys and certificates for Alice, Bob, CA, Eve",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 7,
+      "currentRetry": 0,
+      "err": {
+        "stack": "TypeError: Failed to execute 'exportKey' on 'SubtleCrypto': 2nd argument is not of type CryptoKey.\n    at codedTypeError (node:internal/webidl:215:15)\n    at makeException (node:internal/webidl:224:10)\n    at Object.CryptoKey (node:internal/crypto/webidl:317:13)\n    at SubtleCrypto.exportKey (node:internal/crypto/webcrypto:509:27)\n    at Context.<anonymous> (file:///C:/Users/jimmy/Documents/End-to-end-Encrypted-Chat-Client/test/test-messenger.js:60:43)",
+        "message": "Failed to execute 'exportKey' on 'SubtleCrypto': 2nd argument is not of type CryptoKey.",
+        "code": "ERR_INVALID_ARG_TYPE"
+      }
+    },
+    {
+      "title": "imports a certificate without an error",
+      "fullTitle": "Messenger functionality imports a certificate without an error",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 10,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "generates an encrypted message without error",
+      "fullTitle": "Messenger functionality generates an encrypted message without error",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 45,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "bob can recieve an encrypted message from alice",
+      "fullTitle": "Messenger functionality bob can recieve an encrypted message from alice",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 70,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "alice and bob can have a conversation",
+      "fullTitle": "Messenger functionality alice and bob can have a conversation",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 108,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "the government can decrypt an encrypted message from alice",
+      "fullTitle": "Messenger functionality the government can decrypt an encrypted message from alice",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 47,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "certificates with invalid signatures are rejected",
+      "fullTitle": "Messenger functionality certificates with invalid signatures are rejected",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 10,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "message replay attacks are detected",
+      "fullTitle": "Messenger functionality message replay attacks are detected",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 64,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "alice rejects messages where she is not intended recipient",
+      "fullTitle": "Messenger functionality alice rejects messages where she is not intended recipient",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 70,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "alice can send Bob a stream of messages with no response from Bob",
+      "fullTitle": "Messenger functionality alice can send Bob a stream of messages with no response from Bob",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 99,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can send Bob a stream of messages with infrequent responses from Bob",
+      "fullTitle": "Messenger functionality alice can send Bob a stream of messages with infrequent responses from Bob",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 209,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can receive multiple certificates without error",
+      "fullTitle": "Messenger functionality alice can receive multiple certificates without error",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 13,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "alice can send messages to multiple parties",
+      "fullTitle": "Messenger functionality alice can send messages to multiple parties",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 114,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can receive messages from multiple parties",
+      "fullTitle": "Messenger functionality alice can receive messages from multiple parties",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 114,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can initiate one conversation as first sender, another as first receiver",
+      "fullTitle": "Messenger functionality alice can initiate one conversation as first sender, another as first receiver",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 114,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can have simultaneous and separate conversations with Bob, Claire, and Dave",
+      "fullTitle": "Messenger functionality alice can have simultaneous and separate conversations with Bob, Claire, and Dave",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 276,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "the government can decrypt simultaneous conversations",
+      "fullTitle": "Messenger functionality the government can decrypt simultaneous conversations",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 293,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "handles shuffled messages in single stream",
+      "fullTitle": "Messenger functionality handles shuffled messages in single stream",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 79,
+      "currentRetry": 0,
+      "err": {
+        "stack": "OperationError: The operation failed for an operation-specific reason\n    at AESCipherJob.onDone (node:internal/crypto/util:437:19)",
+        "cause": {}
+      }
+    },
+    {
+      "title": "handles messages where shuffling occurs around DH ratchet steps",
+      "fullTitle": "Messenger functionality handles messages where shuffling occurs around DH ratchet steps",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 121,
+      "currentRetry": 0,
+      "err": {
+        "stack": "OperationError: The operation failed for an operation-specific reason\n    at AESCipherJob.onDone (node:internal/crypto/util:437:19)",
+        "cause": {}
+      }
+    }
+  ],
+  "pending": [],
+  "failures": [
+    {
+      "title": "EXPORT: log keys and certificates for Alice, Bob, CA, Eve",
+      "fullTitle": "Messenger functionality EXPORT: log keys and certificates for Alice, Bob, CA, Eve",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 7,
+      "currentRetry": 0,
+      "err": {
+        "stack": "TypeError: Failed to execute 'exportKey' on 'SubtleCrypto': 2nd argument is not of type CryptoKey.\n    at codedTypeError (node:internal/webidl:215:15)\n    at makeException (node:internal/webidl:224:10)\n    at Object.CryptoKey (node:internal/crypto/webidl:317:13)\n    at SubtleCrypto.exportKey (node:internal/crypto/webcrypto:509:27)\n    at Context.<anonymous> (file:///C:/Users/jimmy/Documents/End-to-end-Encrypted-Chat-Client/test/test-messenger.js:60:43)",
+        "message": "Failed to execute 'exportKey' on 'SubtleCrypto': 2nd argument is not of type CryptoKey.",
+        "code": "ERR_INVALID_ARG_TYPE"
+      }
+    },
+    {
+      "title": "handles shuffled messages in single stream",
+      "fullTitle": "Messenger functionality handles shuffled messages in single stream",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 79,
+      "currentRetry": 0,
+      "err": {
+        "stack": "OperationError: The operation failed for an operation-specific reason\n    at AESCipherJob.onDone (node:internal/crypto/util:437:19)",
+        "cause": {}
+      }
+    },
+    {
+      "title": "handles messages where shuffling occurs around DH ratchet steps",
+      "fullTitle": "Messenger functionality handles messages where shuffling occurs around DH ratchet steps",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 121,
+      "currentRetry": 0,
+      "err": {
+        "stack": "OperationError: The operation failed for an operation-specific reason\n    at AESCipherJob.onDone (node:internal/crypto/util:437:19)",
+        "cause": {}
+      }
+    }
+  ],
+  "passes": [
+    {
+      "title": "imports a certificate without an error",
+      "fullTitle": "Messenger functionality imports a certificate without an error",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 10,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "generates an encrypted message without error",
+      "fullTitle": "Messenger functionality generates an encrypted message without error",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 45,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "bob can recieve an encrypted message from alice",
+      "fullTitle": "Messenger functionality bob can recieve an encrypted message from alice",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 70,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "alice and bob can have a conversation",
+      "fullTitle": "Messenger functionality alice and bob can have a conversation",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 108,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "the government can decrypt an encrypted message from alice",
+      "fullTitle": "Messenger functionality the government can decrypt an encrypted message from alice",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 47,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "certificates with invalid signatures are rejected",
+      "fullTitle": "Messenger functionality certificates with invalid signatures are rejected",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 10,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "message replay attacks are detected",
+      "fullTitle": "Messenger functionality message replay attacks are detected",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 64,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "alice rejects messages where she is not intended recipient",
+      "fullTitle": "Messenger functionality alice rejects messages where she is not intended recipient",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 70,
+      "currentRetry": 0,
+      "speed": "medium",
+      "err": {}
+    },
+    {
+      "title": "alice can send Bob a stream of messages with no response from Bob",
+      "fullTitle": "Messenger functionality alice can send Bob a stream of messages with no response from Bob",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 99,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can send Bob a stream of messages with infrequent responses from Bob",
+      "fullTitle": "Messenger functionality alice can send Bob a stream of messages with infrequent responses from Bob",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 209,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can receive multiple certificates without error",
+      "fullTitle": "Messenger functionality alice can receive multiple certificates without error",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 13,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "alice can send messages to multiple parties",
+      "fullTitle": "Messenger functionality alice can send messages to multiple parties",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 114,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can receive messages from multiple parties",
+      "fullTitle": "Messenger functionality alice can receive messages from multiple parties",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 114,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can initiate one conversation as first sender, another as first receiver",
+      "fullTitle": "Messenger functionality alice can initiate one conversation as first sender, another as first receiver",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 114,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "alice can have simultaneous and separate conversations with Bob, Claire, and Dave",
+      "fullTitle": "Messenger functionality alice can have simultaneous and separate conversations with Bob, Claire, and Dave",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 276,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "the government can decrypt simultaneous conversations",
+      "fullTitle": "Messenger functionality the government can decrypt simultaneous conversations",
+      "file": "C:\\Users\\jimmy\\Documents\\End-to-end-Encrypted-Chat-Client\\test\\test-messenger.js",
+      "duration": 293,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    }
+  ]
+}

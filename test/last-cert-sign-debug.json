@@ -1,4 +1,0 @@
-{
-  "certString": "{\"EGPublicKey\":{\"crv\":\"P-384\",\"ext\":true,\"key_ops\":[],\"kty\":\"EC\",\"x\":\"Litz0b1EIqWpsMelvm7-zVQl8Ew2fGkBFuiGsCOjvaKWpew4uHYL2LyPjiTaZdEp\",\"y\":\"N6tm2J6E5zQfQ9ARfuWC_XhqQKLXSMee3nsrWkkxWGpQR4Qa71PvpMPTprKN0c67\"},\"email\":\"bob@gmail.com\",\"issuedAt\":1763622001823,\"username\":\"bob\"}",
-  "signature": "m7iszJyfH3ne/mVKXRCoMRNnSbRCCfL44zRd3uQhW9EAlQz9VCr1F7f+lwz71l4CEIPfrUawoSKfIgAJ8DEE8X5/Mt4kc+E7J2XSREYWHaSiA59G9K1NUrAb37jMlWeW"
-}

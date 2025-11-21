@@ -1,7 +1,16 @@
-'use strict'
+function byteArrayToString(arr) {
+  // Converts a Uint8Array or ArrayBuffer to string
+  if (arr instanceof ArrayBuffer) {
+    return Buffer.from(arr).toString();
+  }
+  if (arr instanceof Uint8Array) {
+    return Buffer.from(arr).toString();
+  }
+  throw new TypeError('Input must be ArrayBuffer or Uint8Array');
+}
 
-const crypto = require('node:crypto')
-const { subtle } = require('node:crypto').webcrypto
+import crypto from 'node:crypto';
+const { subtle } = crypto.webcrypto;
 
 /// ////////////////////////////////////////////////////////////////////////////////
 // Cryptographic Primitives
@@ -44,7 +53,8 @@ async function generateEG () {
   // returns a pair of ElGamal keys as an object
   // private key is keypairObject.sec
   // public key is keypairObject.pub
-  const keypair = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-384' }, true, ['deriveKey'])
+  // Use both 'deriveKey' and 'deriveBits' for compatibility
+  const keypair = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-384' }, true, ['deriveKey', 'deriveBits'])
   const keypairObject = { pub: keypair.publicKey, sec: keypair.privateKey }
   return keypairObject
 }
@@ -182,7 +192,8 @@ async function signWithECDSA (privateKey, message) {
   return await subtle.sign({ name: 'ECDSA', hash: { name: 'SHA-384' } }, privateKey, Buffer.from(message))
 }
 
-module.exports = {
+
+export {
   govEncryptionDataStr,
   bufferToString,
   genRandomSalt,
@@ -196,5 +207,6 @@ module.exports = {
   encryptWithGCM,
   decryptWithGCM,
   generateECDSA,
-  signWithECDSA
-}
+  signWithECDSA,
+  byteArrayToString
+};
